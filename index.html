@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Shams Share</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
+
+    <style>
+        :root {
+            --sb-height: env(safe-area-inset-top, 0px);
+            --font-main: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            
+            /* Material You Dynamic Colors - AMOLED Dark Theme Baseline */
+            --md-primary: #a8c7fa;
+            --md-on-primary: #062e6f;
+            --md-primary-container: #004a77;
+            --md-on-primary-container: #c2e7ff;
+            --md-surface: #000000;
+            --md-surface-variant: #12151c;
+            --md-on-surface: #e2e2e6;
+            --md-on-surface-variant: #c3c7cf;
+            --md-background: #000000;
+            --md-outline: #2c313d;
+            --md-error: #ffb4ab;
+            --md-on-error: #690005;
+            --md-success: #6dd5ed;
+            --radius-xl: 28px;
+            --radius-l: 16px;
+            --radius-m: 12px;
+            --transition-smooth: all 0.3s cubic-bezier(0.2, 0, 0, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--md-background);
+            color: var(--md-on-surface);
+            overflow: hidden;
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #app-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding-top: var(--sb-height);
+        }
+
+        /* Splash Cover */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--md-background);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.4s cubic-bezier(0.2, 0, 0, 1), transform 0.4s cubic-bezier(0.2, 0, 0, 1);
+        }
+
+        .splash-logo {
+            width: 84px;
+            height: 84px;
+            background: linear-gradient(135deg, var(--md-primary), var(--md-primary-container));
+            border-radius: 35% 65% 65% 35% / 35% 35% 65% 65%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            color: var(--md-on-primary);
+        }
+
+        .splash-title {
+            margin-top: 24px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        /* App Bar Header UI */
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            background-color: var(--md-background);
+            z-index: 10;
+        }
+
+        .app-header-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+
+        .icon-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: var(--md-surface-variant);
+            color: var(--md-on-surface);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .icon-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* Screen Framework Containers */
+        .screen-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .app-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            padding: 0 16px 24px 16px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .app-screen.active {
+            display: flex;
+            animation: screen-fade-in 0.25s cubic-bezier(0.2, 0, 0, 1) forwards;
+        }
+
+        @keyframes screen-fade-in {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Bottom Nav Navigation UI */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background-color: var(--md-surface-variant);
+            padding: 8px 0;
+            border-top: 1px solid var(--md-outline);
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--md-on-surface-variant);
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            width: 33%;
+            transition: var(--transition-smooth);
+        }
+
+        .nav-icon-wrapper {
+            padding: 4px 20px;
+            border-radius: 16px;
+            font-size: 1.2rem;
+            transition: var(--transition-smooth);
+        }
+
+        .nav-item.active .nav-icon-wrapper {
+            background-color: var(--md-primary-container);
+            color: var(--md-on-primary-container);
+        }
+
+        /* Cards Architecture */
+        .m-card {
+            background-color: var(--md-surface-variant);
+            border-radius: var(--radius-l);
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid var(--md-outline);
+        }
+
+        .m-card-hero {
+            background: linear-gradient(135deg, var(--md-primary-container), rgba(0, 74, 119, 0.2));
+            color: var(--md-on-primary-container);
+        }
+
+        /* Structural Empty State Design Patterns */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 48px 24px;
+            flex: 1;
+        }
+
+        .empty-icon {
+            font-size: 3.2rem;
+            color: var(--md-primary);
+            margin-bottom: 16px;
+            opacity: 0.7;
+        }
+
+        .empty-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .empty-desc {
+            font-size: 0.88rem;
+            color: var(--md-on-surface-variant);
+            max-width: 280px;
+            line-height: 1.45;
+        }
+
+        /* Shared Component Device List View Matrix */
+        .virtual-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .list-row-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: var(--radius-m);
+            border: 1px solid var(--md-outline);
+        }
+
+        /* Drag & Drop Sandboxed Area */
+        .drop-sandbox {
+            border: 2px dashed var(--md-outline);
+            border-radius: var(--radius-l);
+            padding: 36px 16px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.01);
+            transition: var(--transition-smooth);
+            cursor: pointer;
+            margin-bottom: 16px;
+        }
+
+        .drop-sandbox.dragover {
+            border-color: var(--md-primary);
+            background: rgba(168, 199, 250, 0.08);
+        }
+
+        /* Material Control Pill Trigger Buttons */
+        .btn-pill {
+            background: var(--md-primary);
+            color: var(--md-on-primary);
+            padding: 14px 28px;
+            border-radius: var(--radius-xl);
+            border: none;
+            font-weight: 600;
+            font-family: var(--font-main);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: var(--transition-smooth);
+        }
+
+        .btn-pill:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .btn-pill:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        .btn-pill-secondary {
+            background: var(--md-outline);
+            color: var(--md-on-surface);
+        }
+
+        .btn-pill-danger {
+            background: var(--md-error);
+            color: var(--md-on-error);
+        }
+
+        /* Operational Progress Trackers */
+        .progress-track-wrapper {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 4px;
+            height: 6px;
+            width: 100%;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-track-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--md-primary);
+            border-radius: 4px;
+            transition: width 0.1s linear;
+        }
+
+        /* Handshake System QR Display & Interactive Layout Components */
+        .qr-render-frame {
+            background: white;
+            padding: 16px;
+            border-radius: var(--radius-l);
+            display: inline-block;
+            margin: 16px auto;
+        }
+
+        /* Real-time Hardware Viewport Framework */
+        .qr-scanner-viewport {
+            width: 100%;
+            max-width: 320px;
+            height: 320px;
+            margin: 16px auto;
+            border-radius: var(--radius-l);
+            overflow: hidden;
+            border: 2px solid var(--md-primary);
+            position: relative;
+            background: #000000;
+        }
+
+        /* Custom Scanner Overlay Guides */
+        .scanner-laser-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(168, 199, 250, 0.0) 45%, var(--md-primary) 50%, rgba(168, 199, 250, 0.0) 55%);
+            background-size: 100% 200%;
+            animation: scannerSweep 2.5s infinite linear;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        @keyframes scannerSweep {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 0% 100%; }
+        }
+
+        /* Hardware Control HUD Panel */
+        .camera-hud-controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .badge-status {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: var(--md-outline);
+            color: var(--md-on-surface);
+        }
+
+        .badge-connected {
+            background: rgba(109, 213, 237, 0.15);
+            color: var(--md-success);
+        }
+
+        /* Application Modals Alert Framework */
+        .m-dialog-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            backdrop-filter: blur(8px);
+        }
+
+        .m-dialog-overlay.active {
+            display: flex;
+        }
+
+        .m-dialog-card {
+            background: var(--md-surface-variant);
+            border: 1px solid var(--md-outline);
+            border-radius: var(--radius-l);
+            padding: 24px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .hidden-input { display: none; }
+        .text-muted { color: var(--md-on-surface-variant); font-size: 0.85rem; }
+        .flex-row-center { display: flex; align-items: center; gap: 12px; }
+        .margin-t-12 { margin-top: 12px; }
+        
+        /* QR Carousel Indicator Elements */
+        .qr-carousel-hud {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 8px;
+        }
+        .qr-indicator-dots {
+            display: flex;
+            gap: 6px;
+        }
+        .qr-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--md-outline);
+            transition: var(--transition-smooth);
+        }
+        .qr-dot.active {
+            background: var(--md-primary);
+            transform: scale(1.2);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-wrapper">
+        
+        <div id="splash-screen">
+            <div class="splash-logo"><i class="fa-solid fa-share-nodes"></i></div>
+            <h1 class="splash-title">Shams Share</h1>
+        </div>
+
+        <div class="m-dialog-overlay" id="global-alert-dialog">
+            <div class="m-dialog-card">
+                <i class="fa-solid fa-triangle-exclamation" style="font-size: 2.8rem; color: var(--md-error); margin-bottom: 16px;"></i>
+                <h3 style="font-weight: 600; margin-bottom: 8px;" id="alert-dialog-title">System Execution Notice</h3>
+                <p class="text-muted" style="margin-bottom: 20px; line-height: 1.45;" id="alert-dialog-description">Description Text Placeholder</p>
+                <button class="btn-pill btn-pill-danger" style="width: 100%;" id="alert-dialog-close-btn">Dismiss</button>
+            </div>
+        </div>
+
+        <header class="app-header">
+            <div>
+                <h2 class="app-header-title">Shams Share</h2>
+                <p class="text-muted" id="header-mesh-status"><i class="fa-solid fa-circle-dot"></i> Mesh Status: Standalone</p>
+            </div>
+            <div class="header-actions">
+                <span class="badge-status" id="webrtc-interlock-status-badge">DISCONNECTED</span>
+            </div>
+        </header>
+
+        <main class="screen-container">
+            
+            <section id="screen-home" class="app-screen active">
+                <div class="m-card m-card-hero">
+                    <div class="flex-row-center" style="justify-content: space-between;">
+                        <div class="flex-row-center">
+                            <div class="icon-btn" style="background: var(--md-primary); color: var(--md-on-primary);"><i class="fa-solid fa-circle-user"></i></div>
+                            <div>
+                                <h3 id="home-device-alias" style="font-weight: 600;">Secure WebRTC Node</h3>
+                                <p style="font-size: 0.8rem; opacity: 0.8;">P2P Handshake Protocol Ready</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+                    <button class="btn-pill" id="action-trigger-host-mode" style="padding: 16px 8px; font-size:0.95rem;">
+                        <i class="fa-solid fa-qrcode"></i> Host Session
+                    </button>
+                    <button class="btn-pill btn-pill-secondary" id="action-trigger-join-mode" style="padding: 16px 8px; font-size:0.95rem;">
+                        <i class="fa-solid fa-camera"></i> Join Session
+                    </button>
+                </div>
+
+                <h4 style="font-weight: 600; margin-bottom: 12px;">Recent Connection Handshakes</h4>
+                <div class="empty-state" style="padding: 24px 0;" id="empty-history-frame">
+                    <i class="fa-solid fa-link-slash empty-icon" style="font-size:2.2rem;"></i>
+                    <h5 class="empty-title">No Established Channels</h5>
+                    <p class="empty-desc">Create a QR Code or scan one to connect.</p>
+                </div>
+            </section>
+
+            <section id="screen-pairing" class="app-screen">
+                <div class="m-card" style="text-align: center;">
+                    <h3 id="pairing-phase-title" style="font-weight: 600; margin-bottom: 8px;">Generating WebRTC Context</h3>
+                    <p class="text-muted" id="pairing-phase-desc">Initializing peer session parameter arrays...</p>
+                    
+                    <div id="pairing-qr-wrapper" class="hidden-input">
+                        <div id="qrcode-render-target" class="qr-render-frame"></div>
+                        
+                        <div class="qr-carousel-hud" id="qr-carousel-controls-zone">
+                            <button class="icon-btn" style="width:36px; height:36px; font-size:0.85rem;" id="qr-carousel-prev-btn"><i class="fa-solid fa-chevron-left"></i></button>
+                            <div class="qr-indicator-dots" id="qr-carousel-dots-container"></div>
+                            <button class="icon-btn" style="width:36px; height:36px; font-size:0.85rem;" id="qr-carousel-next-btn"><i class="fa-solid fa-chevron-right"></i></button>
+                        </div>
+                        <p class="text-muted" style="font-size:0.8rem; padding: 12px 12px 0 12px;" id="qr-carousel-status-label">Frame 1 of 1</p>
+                    </div>
+
+                    <div id="pairing-scanner-wrapper" class="hidden-input">
+                        <div id="html5-qr-scanner-viewport" class="qr-scanner-viewport">
+                            <div class="scanner-laser-overlay"></div>
+                        </div>
+                        <div class="camera-hud-controls">
+                            <button class="btn-pill btn-pill-secondary" style="padding: 10px 18px; font-size:0.8rem;" id="toggle-camera-facing-btn"><i class="fa-solid fa-camera-rotate"></i> Flip Camera</button>
+                            <button class="btn-pill btn-pill-secondary" style="padding: 10px 18px; font-size:0.8rem;" id="toggle-camera-torch-btn"><i class="fa-solid fa-lightbulb"></i> Toggle Torch</button>
+                        </div>
+                    </div>
+
+                    <div class="margin-t-12" id="pairing-step-action-zone">
+                        </div>
+                </div>
+            </section>
+
+            <section id="screen-send" class="app-screen">
+                <div class="drop-sandbox" id="file-drop-zone-portal">
+                    <i class="fa-solid fa-file-circle-plus" style="font-size: 2.2rem; color: var(--md-primary); margin-bottom: 12px;"></i>
+                    <h4>Stage Structural Transport Cargo</h4>
+                    <p class="text-muted margin-t-12" style="font-size: 0.8rem;">Select assets or files to feed into the active DataChannel transport stream.</p>
+                    <input type="file" id="native-file-broker" class="hidden-input" multiple>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                    <h4 style="font-weight: 600;" id="staged-cargo-counter-title">Staged Payload Array (0)</h4>
+                    <button class="btn-pill" id="action-execute-pipe-broadcast" style="padding: 8px 16px; font-size: 0.8rem;" disabled>
+                        <i class="fa-solid fa-paper-plane"></i> Transmit Array
+                    </button>
+                </div>
+
+                <div class="virtual-list" id="staged-files-render-matrix">
+                    </div>
+
+                <div class="m-card margin-t-12 hidden-input" id="live-pipeline-progress-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <h5 style="font-weight:600;" id="pipeline-file-name-label">Streaming File Asset</h5>
+                        <span id="pipeline-percentage-label" style="font-weight:600; color:var(--md-primary);">0%</span>
+                    </div>
+                    <div class="progress-track-wrapper"><div class="progress-track-fill" id="pipeline-progress-bar-fill"></div></div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem;" class="text-muted">
+                        <span id="pipeline-speed-label"><i class="fa-solid fa-gauge-high"></i> 0.00 KB/s</span>
+                        <span id="pipeline-eta-label">Calculating ETA...</span>
+                    </div>
+                    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+                        <button class="btn-pill btn-pill-secondary" style="padding:6px 12px; font-size:0.75rem;" id="pipeline-cancel-btn">Cancel</button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <nav class="bottom-nav">
+            <div class="nav-item active" data-target="screen-home" id="nav-item-home">
+                <div class="nav-icon-wrapper"><i class="fa-solid fa-house"></i></div>
+                <span>Dashboard</span>
+            </div>
+            <div class="nav-item" data-target="screen-send" id="nav-item-send">
+                <div class="nav-icon-wrapper"><i class="fa-solid fa-share-nodes"></i></div>
+                <span>Transfer Pool</span>
+            </div>
+        </nav>
+
+    </div>
+
+    <script>
+        /**
+         * Shams Share Engine Core Module Production Code
+         */
+        const App = {
+            Config: {
+                chunkSize: 16384, // 16KB WebRTC DataChannel packet payload chunk stability limits
+                maxQrCapacityBytes: 210, // Chunk sizing target designed for rapid scanning on mobile browsers/WebViews
+                rtcConfiguration: {
+                    iceServers: [
+                        { urls: 'stun:stun.l.google.com:19302' },
+                        { urls: 'stun:stun1.l.google.com:19302' },
+                        { urls: 'stun:stun2.l.google.com:19302' }
+                    ]
+                }
+            },
+            
+            State: {
+                peerConnection: null,
+                dataChannel: null,
+                isHostMode: false,
+                stagedCargoFiles: [],
+                activeCameraFacingMode: "environment", 
+                html5QrScannerInstance: null,
+                isFlashlightActive: false,
+                isSplashDismissed: false,
+                
+                // Real-time Segmented QR Frame Handling Stacks
+                generatedQrFramesArray: [],
+                currentActiveQrFrameIdx: 0,
+                inboundAssemblyMap: new Map(),
+                inboundAssemblyExpectedCount: 0,
+                inboundAssemblySessionId: null,
+                
+                // Transfer Operations Metrics Stacks
+                currentTransferMetadata: null,
+                receivedChunksAccumulator: [],
+                bytesProcessedTrack: 0,
+                transferStartTimeStamp: 0,
+                isTransferCancelled: false
+            },
+
+            init: function() {
+                App.Navigation.init();
+                App.FileManager.init();
+                App.WebRTCEngine.initInterfaceHandlers();
+                App.QrCarousel.initInterfaceHandlers();
+                
+                document.getElementById('alert-dialog-close-btn').addEventListener('click', () => {
+                    document.getElementById('global-alert-dialog').classList.remove('active');
+                });
+
+                // Failsafe Layer: Absolute hard limit guarantee of 3000ms maximum splash window constraint
+                const splashFailsafeTimeout = setTimeout(() => {
+                    App.dismissSplashLayer();
+                }, 3000);
+
+                window.addEventListener('load', () => {
+                    try {
+                        clearTimeout(splashFailsafeTimeout);
+                        App.dismissSplashLayer();
+                    } catch (e) {
+                        console.error(e);
+                        App.dismissSplashLayer();
+                    }
+                });
+            },
+
+            dismissSplashLayer: function() {
+                if (App.State.isSplashDismissed) return;
+                App.State.isSplashDismissed = true;
+
+                const splash = document.getElementById('splash-screen');
+                if (splash) {
+                    splash.style.opacity = '0';
+                    splash.style.transform = 'scale(1.04)';
+                    setTimeout(() => { splash.style.display = 'none'; }, 400);
+                }
+            },
+            
+            showSystemDialog: function(title, description) {
+                document.getElementById('alert-dialog-title').innerText = title;
+                document.getElementById('alert-dialog-description').innerText = description;
+                document.getElementById('global-alert-dialog').classList.add('active');
+            }
+        };
+
+        // Navigation Controller
+        App.Navigation = {
+            init: function() {
+                document.querySelectorAll('.bottom-nav .nav-item').forEach(el => {
+                    el.addEventListener('click', (e) => {
+                        App.WebRTCEngine.cleanPreviousRTCSessions();
+                        this.switchScreen(e.currentTarget.getAttribute('data-target'));
+                    });
+                });
+            },
+            switchScreen: function(screenId) {
+                document.querySelectorAll('.bottom-nav .nav-item').forEach(item => {
+                    item.classList.toggle('active', item.getAttribute('data-target') === screenId);
+                });
+                document.querySelectorAll('.app-screen').forEach(screen => {
+                    screen.classList.toggle('active', screen.id === screenId);
+                });
+            }
+        };
+
+        // Carousel Segment Manager for Layered QR Data Frames
+        App.QrCarousel = {
+            initInterfaceHandlers: function() {
+                document.getElementById('qr-carousel-prev-btn').addEventListener('click', () => this.navigateFrames(-1));
+                document.getElementById('qr-carousel-next-btn').addEventListener('click', () => this.navigateFrames(1));
+            },
+            renderPayloadArrayCarousel: function(payloadsList) {
+                App.State.generatedQrFramesArray = payloadsList;
+                App.State.currentActiveQrFrameIdx = 0;
+                
+                const controlsZone = document.getElementById('qr-carousel-controls-zone');
+                const dotsContainer = document.getElementById('qr-carousel-dots-container');
+                dotsContainer.innerHTML = '';
+                
+                if(payloadsList.length <= 1) {
+                    controlsZone.style.display = 'none';
+                } else {
+                    controlsZone.style.display = 'flex';
+                    payloadsList.forEach((_, idx) => {
+                        const dot = document.createElement('div');
+                        dot.className = `qr-dot ${idx === 0 ? 'active' : ''}`;
+                        dotsContainer.appendChild(dot);
+                    });
+                }
+                this.displayActiveCarouselFrame();
+            },
+            navigateFrames: function(directionOffset) {
+                let targetIdx = App.State.currentActiveQrFrameIdx + directionOffset;
+                if(targetIdx < 0) targetIdx = App.State.generatedQrFramesArray.length - 1;
+                if(targetIdx >= App.State.generatedQrFramesArray.length) targetIdx = 0;
+                
+                App.State.currentActiveQrFrameIdx = targetIdx;
+                this.displayActiveCarouselFrame();
+            },
+            displayActiveCarouselFrame: function() {
+                const targetText = App.State.generatedQrFramesArray[App.State.currentActiveQrFrameIdx];
+                const renderContainer = document.getElementById('qrcode-render-target');
+                renderContainer.innerHTML = '';
+                
+                new QRCode(renderContainer, {
+                    text: targetText,
+                    width: 240,
+                    height: 240,
+                    correctLevel: QRCode.CorrectLevel.L // Keep architecture layout blocks large and accessible
+                });
+                
+                document.getElementById('qr-carousel-status-label').innerText = 
+                    `Frame ${App.State.currentActiveQrFrameIdx + 1} of ${App.State.generatedQrFramesArray.length}`;
+                
+                const dots = document.querySelectorAll('#qr-carousel-dots-container .qr-dot');
+                dots.forEach((dot, idx) => {
+                    dot.classList.toggle('active', idx === App.State.currentActiveQrFrameIdx);
+                });
+            }
+        };
+
+        // Compressed Signal Framing Layer (LZ-String Optimized Matrix Chunking Engine)
+        App.SignalPackager = {
+            generateSegmentedTokens: function(headerString, payloadObject) {
+                const clearTextJson = JSON.stringify(payloadObject);
+                const compressedString = LZString.compressToBase64(clearTextJson);
+                
+                const uniqueTokenSessionId = Math.random().toString(36).substring(2, 6).toUpperCase();
+                const totalBytesCount = compressedString.length;
+                const totalFramesRequired = Math.ceil(totalBytesCount / App.Config.maxQrCapacityBytes);
+                
+                const returnTokensArray = [];
+                for(let idx = 0; idx < totalFramesRequired; idx++) {
+                    const trackingSliceStart = idx * App.Config.maxQrCapacityBytes;
+                    const trackingSliceEnd = trackingSliceStart + App.Config.maxQrCapacityBytes;
+                    const sliceDataString = compressedString.substring(trackingSliceStart, trackingSliceEnd);
+                    
+                    // Compact Internal Protocol Scheme: HEAD:SESSION_ID:CURRENT_FRAME/TOTAL_FRAMES:DATA_SLICE
+                    const payloadTokenStr = `${headerString}:${uniqueTokenSessionId}:${idx + 1}/${totalFramesRequired}:${sliceDataString}`;
+                    returnTokensArray.push(payloadTokenStr);
+                }
+                return returnTokensArray;
+            },
+            processInboundScannedToken: function(rawDecodedText) {
+                const protocolSplittingIndex = rawDecodedText.indexOf(':');
+                if (protocolSplittingIndex === -1) return null;
+                
+                const protocolHead = rawDecodedText.substring(0, protocolSplittingIndex);
+                if (protocolHead !== "SHAMS_OFFER" && protocolHead !== "SHAMS_ANSWER") return null;
+                
+                const trackingRemnants = rawDecodedText.substring(protocolSplittingIndex + 1);
+                const parametersArray = trackingRemnants.split(':');
+                if (parametersArray.length < 3) return null;
+                
+                const sessionId = parametersArray[0];
+                const frameBoundsFraction = parametersArray[1].split('/');
+                const currentFrameIdx = parseInt(frameBoundsFraction[0], 10);
+                const totalExpectedCount = parseInt(frameBoundsFraction[1], 10);
+                
+                // Extract remaining chunk data safely reconstruct tracking splits
+                const dataSliceContent = parametersArray.slice(2).join(':');
+                
+                // Flush cache structures on rolling new pairing session requests
+                if(App.State.inboundAssemblySessionId !== sessionId) {
+                    App.State.inboundAssemblyMap.clear();
+                    App.State.inboundAssemblySessionId = sessionId;
+                    App.State.inboundAssemblyExpectedCount = totalExpectedCount;
+                }
+                
+                App.State.inboundAssemblyMap.set(currentFrameIdx, dataSliceContent);
+                
+                if (App.State.inboundAssemblyMap.size === App.State.inboundAssemblyExpectedCount) {
+                    let assembledBase64Payload = "";
+                    for(let i = 1; i <= App.State.inboundAssemblyExpectedCount; i++) {
+                        assembledBase64Payload += App.State.inboundAssemblyMap.get(i);
+                    }
+                    
+                    try {
+                        const extractedClearTextJson = LZString.decompressFromBase64(assembledBase64Payload);
+                        App.State.inboundAssemblyMap.clear(); // Complete memory sweep optimization
+                        return {
+                            protocolHead: protocolHead,
+                            payloadObject: JSON.parse(extractedClearTextJson)
+                        };
+                    } catch(e) {
+                        console.error("Decompression structural layer failure:", e);
+                        return null;
+                    }
+                }
+                
+                // Return intermediary tracking progress telemetry arrays
+                return {
+                    isPartialAssemblyProgress: true,
+                    currentReceivedCount: App.State.inboundAssemblyMap.size,
+                    totalExpectedCount: App.State.inboundAssemblyExpectedCount
+                };
+            }
+        };
+
+        // Real-time Interlocked WebRTC Signaling & Connection Architecture Engine
+        App.WebRTCEngine = {
+            initInterfaceHandlers: function() {
+                document.getElementById('action-trigger-host-mode').addEventListener('click', () => this.startHostPairingFlow());
+                document.getElementById('action-trigger-join-mode').addEventListener('click', () => this.startJoinPairingFlow());
+                document.getElementById('toggle-camera-facing-btn').addEventListener('click', () => this.flipScannerCameraFacing());
+                document.getElementById('toggle-camera-torch-btn').addEventListener('click', () => this.toggleScannerFlashlight());
+            },
+            cleanPreviousRTCSessions: function() {
+                this.stopHardwareScannerViewport();
+                if(App.State.dataChannel) { try { App.State.dataChannel.close(); } catch(e){} App.State.dataChannel = null; }
+                if(App.State.peerConnection) { try { App.State.peerConnection.close(); } catch(e){} App.State.peerConnection = null; }
+                
+                document.getElementById('pairing-qr-wrapper').classList.add('hidden-input');
+                document.getElementById('pairing-scanner-wrapper').classList.add('hidden-input');
+                document.getElementById('qrcode-render-target').innerHTML = '';
+                document.getElementById('pairing-step-action-zone').innerHTML = '';
+                App.State.inboundAssemblyMap.clear();
+            },
+            startHostPairingFlow: function() {
+                this.cleanPreviousRTCSessions();
+                App.State.isHostMode = true;
+                App.Navigation.switchScreen('screen-pairing');
+                
+                document.getElementById('pairing-phase-title').innerText = "Creating Secure Session";
+                document.getElementById('pairing-phase-desc').innerText = "Staging localized peer architecture interfaces...";
+
+                try {
+                    App.State.peerConnection = new RTCPeerConnection(App.Config.rtcConfiguration);
+                    App.State.dataChannel = App.State.peerConnection.createDataChannel("shamsTransferChannel", { ordered: true });
+                    this.bindDataChannelEvents(App.State.dataChannel);
+                    this.generateAndRenderOfferHandshake();
+                } catch (e) {
+                    console.error(e);
+                    App.showSystemDialog("WebRTC Init Failure", "Failed to construct the localized WebRTC session wrapper framework.");
+                }
+            },
+            generateAndRenderOfferHandshake: function() {
+                App.State.peerConnection.onicecandidate = (event) => {
+                    if (!event.candidate) {
+                        document.getElementById('pairing-phase-title').innerText = "Waiting For Scan";
+                        document.getElementById('pairing-phase-desc').innerText = "Scan the chunked QR array tracking blocks from Device B.";
+                        
+                        document.getElementById('pairing-qr-wrapper').classList.remove('hidden-input');
+                        
+                        // Compute and deliver optimal optimized frame slices
+                        const targetTokenCarousels = App.SignalPackager.generateSegmentedTokens("SHAMS_OFFER", App.State.peerConnection.localDescription);
+                        App.QrCarousel.renderPayloadArrayCarousel(targetTokenCarousels);
+
+                        this.renderContextualActionInterface(() => {
+                            this.activateScannerViewport((scannedData) => this.handleHostScannedInputToken(scannedData));
+                        }, "Scan Answer QR");
+                    }
+                };
+
+                App.State.peerConnection.createOffer()
+                    .then(offer => App.State.peerConnection.setLocalDescription(offer))
+                    .catch(() => App.showSystemDialog("Initialization Failure", "Failed to compute structural Offer session descriptions."));
+            },
+            startJoinPairingFlow: function() {
+                this.cleanPreviousRTCSessions();
+                App.State.isHostMode = false;
+                App.Navigation.switchScreen('screen-pairing');
+
+                document.getElementById('pairing-phase-title').innerText = "Join Device Session";
+                document.getElementById('pairing-phase-desc').innerText = "Position host offer QR array inside the viewer horizon.";
+                
+                this.activateScannerViewport((scannedData) => this.handleJoinerScannedInputToken(scannedData));
+            },
+            activateScannerViewport: function(successCallback) {
+                document.getElementById('pairing-scanner-wrapper').classList.remove('hidden-input');
+                document.getElementById('pairing-qr-wrapper').classList.add('hidden-input');
+                document.getElementById('pairing-step-action-zone').innerHTML = '';
+                
+                if(App.State.html5QrScannerInstance) { this.stopHardwareScannerViewport(); }
+
+                App.State.isFlashlightActive = false;
+                App.State.html5QrScannerInstance = new Html5Qrcode("html5-qr-scanner-viewport");
+
+                App.State.html5QrScannerInstance.start(
+                    { facingMode: App.State.activeCameraFacingMode },
+                    { fps: 25, qrbox: { width: 220, height: 220 }, aspectRatio: 1.0 },
+                    (decodedText) => {
+                        const assemblyAnalysis = App.SignalPackager.processInboundScannedToken(decodedText);
+                        
+                        if (assemblyAnalysis) {
+                            if (assemblyAnalysis.isPartialAssemblyProgress) {
+                                // Feed interactive progress tracking labels dynamically back within scanner frame boundaries
+                                document.getElementById('pairing-phase-desc').innerText = 
+                                    `Assembling Sequence Matrix: Chunks collected (${assemblyAnalysis.currentReceivedCount}/${assemblyAnalysis.totalExpectedCount})`;
+                            } else {
+                                this.stopHardwareScannerViewport();
+                                successCallback(assemblyAnalysis);
+                            }
+                        }
+                    },
+                    () => {} 
+                ).catch((error) => {
+                    this.handleHardwareCameraErrors(error);
+                });
+            },
+            stopHardwareScannerViewport: function() {
+                if(App.State.html5QrScannerInstance) {
+                    try {
+                        if(App.State.html5QrScannerInstance.isScanning) {
+                            App.State.html5QrScannerInstance.stop();
+                        }
+                    } catch(e) {}
+                    App.State.html5QrScannerInstance = null;
+                }
+                document.getElementById('pairing-scanner-wrapper').classList.add('hidden-input');
+            },
+            flipScannerCameraFacing: function() {
+                App.State.activeCameraFacingMode = App.State.activeCameraFacingMode === "environment" ? "user" : "environment";
+                this.activateScannerViewport((assemblyResult) => {
+                    if(App.State.isHostMode) this.handleHostFinalAssemblyComplete(assemblyResult.payloadObject);
+                    else this.handleJoinerFinalAssemblyComplete(assemblyResult.payloadObject);
+                });
+            },
+            toggleScannerFlashlight: function() {
+                if (App.State.html5QrScannerInstance && App.State.html5QrScannerInstance.isScanning) {
+                    try {
+                        const track = App.State.html5QrScannerInstance.videoElement.srcObject.getVideoTracks()[0];
+                        const capabilities = track.getCapabilities();
+                        if (capabilities.torch) {
+                            App.State.isFlashlightActive = !App.State.isFlashlightActive;
+                            track.applyConstraints({ advanced: [{ torch: App.State.isFlashlightActive }] });
+                        } else {
+                            App.showSystemDialog("Hardware Restriction", "The flashlight parameter constraint is unsupported on this node camera.");
+                        }
+                    } catch (e) {
+                        App.showSystemDialog("Hardware Intercept Error", "Flashlight execution stack failed or camera profile is busy.");
+                    }
+                }
+            },
+            handleHardwareCameraErrors: function(err) {
+                let title = "Camera Access Failure";
+                let description = "An unexpected error occurred during hardware initialization.";
+                const errorStr = String(err).toLowerCase();
+
+                if (errorStr.includes("notallowederror") || errorStr.includes("permission denied")) {
+                    title = "Permission Denied";
+                    description = "Camera permission requested was explicitly rejected. Please enable camera authorizations within Android Chrome or App WebView parameters and toggle again.";
+                } else if (errorStr.includes("notfounderror") || errorStr.includes("no camera found")) {
+                    title = "No Camera Detected";
+                    description = "Could not discover any operational camera hardware layers attached to this node device client framework.";
+                } else if (errorStr.includes("notreadableerror") || errorStr.includes("already in use") || errorStr.includes("concurrently")) {
+                    title = "Hardware Conflict";
+                    description = "The target core video hardware is currently locked or being processed by another active application loop layer.";
+                } else if (errorStr.includes("browser") || errorStr.includes("supported")) {
+                    title = "Unsupported Browser";
+                    description = "This current runtime engine web layer fails to fulfill standard MediaDevices specifications required for real-time QR parsing streams.";
+                }
+
+                App.showSystemDialog(title, description);
+                document.getElementById('pairing-phase-desc').innerText = "Awaiting valid hardware profile permissions state loop synchronization...";
+            },
+            handleJoinerScannedInputToken: function(assemblyAnalysisResult) {
+                if(assemblyAnalysisResult.protocolHead !== "SHAMS_OFFER") return;
+                this.handleJoinerFinalAssemblyComplete(assemblyAnalysisResult.payloadObject);
+            },
+            handleJoinerFinalAssemblyComplete: function(offerSDP) {
+                try {
+                    document.getElementById('pairing-phase-title').innerText = "Generating Answer Structural Matrix";
+                    App.State.peerConnection = new RTCPeerConnection(App.Config.rtcConfiguration);
+                    
+                    App.State.peerConnection.ondatachannel = (event) => {
+                        App.State.dataChannel = event.channel;
+                        this.bindDataChannelEvents(App.State.dataChannel);
+                    };
+
+                    App.State.peerConnection.onicecandidate = (event) => {
+                        if(!event.candidate) {
+                            document.getElementById('pairing-phase-title').innerText = "Displaying Answer Target Link";
+                            document.getElementById('pairing-phase-desc').innerText = "Let the Host scan this return session chunked code array.";
+
+                            document.getElementById('pairing-qr-wrapper').classList.remove('hidden-input');
+                            
+                            const targetAnswerTokens = App.SignalPackager.generateSegmentedTokens("SHAMS_ANSWER", App.State.peerConnection.localDescription);
+                            App.QrCarousel.renderPayloadArrayCarousel(targetAnswerTokens);
+                            
+                            document.getElementById('pairing-step-action-zone').innerHTML = '';
+                        }
+                    };
+
+                    App.State.peerConnection.setRemoteDescription(new RTCSessionDescription(offerSDP))
+                        .then(() => App.State.peerConnection.createAnswer())
+                        .then(answer => App.State.peerConnection.setLocalDescription(answer))
+                        .catch(() => App.showSystemDialog("Handshake Broken", "Invalid offer structures extracted during verification."));
+                } catch(e) {
+                    App.showSystemDialog("Token Parsing Aborted", "The parsed QR structure contains unreadable descriptor metrics.");
+                }
+            },
+            handleHostScannedInputToken: function(assemblyAnalysisResult) {
+                if(assemblyAnalysisResult.protocolHead !== "SHAMS_ANSWER") return;
+                this.handleHostFinalAssemblyComplete(assemblyAnalysisResult.payloadObject);
+            },
+            handleHostFinalAssemblyComplete: function(answerSDP) {
+                try {
+                    document.getElementById('pairing-phase-title').innerText = "Verifying Peer & Connecting";
+                    App.State.peerConnection.setRemoteDescription(new RTCSessionDescription(answerSDP))
+                        .catch(() => App.showSystemDialog("Handshake Rejected", "The target return parameter array could not be dynamically merged."));
+                } catch(e) {
+                    App.showSystemDialog("Token Exception", "Failed to deserialize structural return matrix parameters.");
+                }
+            },
+            renderContextualActionInterface: function(clickAction, buttonText) {
+                const container = document.getElementById('pairing-step-action-zone');
+                container.innerHTML = `<button class="btn-pill" id="contextual-pairing-tier-btn">${buttonText}</button>`;
+                document.getElementById('contextual-pairing-tier-btn').addEventListener('click', clickAction);
+            },
+            bindDataChannelEvents: function(channel) {
+                channel.binaryType = "arraybuffer";
+                
+                channel.onopen = () => {
+                    document.getElementById('webrtc-interlock-status-badge').innerText = "CONNECTED";
+                    document.getElementById('webrtc-interlock-status-badge').classList.add('badge-connected');
+                    document.getElementById('header-mesh-status').innerHTML = `<i class="fa-solid fa-circle-dot" style="color:var(--md-success)"></i> Mesh Status: Active Peer Interlock`;
+                    
+                    document.getElementById('empty-history-frame').innerHTML = `
+                        <i class="fa-solid fa-link empty-icon" style="color:var(--md-success); font-size:2.2rem;"></i>
+                        <h5 class="empty-title">Secure Socket Mesh Link Active</h5>
+                        <p class="empty-desc">Bi-directional WebRTC streams running between nodes completely tracker-less.</p>
+                    `;
+                    App.Navigation.switchScreen('screen-send');
+                };
+
+                channel.onclose = () => {
+                    document.getElementById('webrtc-interlock-status-badge').innerText = "DISCONNECTED";
+                    document.getElementById('webrtc-interlock-status-badge').classList.remove('badge-connected');
+                    document.getElementById('header-mesh-status').innerHTML = `<i class="fa-solid fa-circle-dot"></i> Mesh Status: Standalone`;
+                };
+
+                channel.onmessage = (e) => this.handleInboundDataMessagePacket(e.data);
+            },
+            handleInboundDataMessagePacket: function(rawBufferPayload) {
+                if (typeof rawBufferPayload === 'string') {
+                    const parsedJsonMeta = JSON.parse(rawBufferPayload);
+                    
+                    if (parsedJsonMeta.protocolHead === 'SHAMS_METADATA') {
+                        App.State.currentTransferMetadata = parsedJsonMeta;
+                        App.State.receivedChunksAccumulator = [];
+                        App.State.bytesProcessedTrack = 0;
+                        App.State.transferStartTimeStamp = Date.now();
+                        
+                        this.togglePipelineVisualProgressUI(true, `Incoming: ${parsedJsonMeta.name}`);
+                    } else if (parsedJsonMeta.protocolHead === 'SHAMS_CANCEL') {
+                        this.terminateActiveTransferStreams("Transfer tracking canceled by source.");
+                    }
+                    return;
+                }
+
+                if (!App.State.currentTransferMetadata) return;
+
+                App.State.receivedChunksAccumulator.push(rawBufferPayload);
+                App.State.bytesProcessedTrack += rawBufferPayload.byteLength;
+                
+                this.refreshActiveTransferMetricsDisplays(App.State.bytesProcessedTrack, App.State.currentTransferMetadata.size);
+
+                if (App.State.bytesProcessedTrack >= App.State.currentTransferMetadata.size) {
+                    const comprehensiveBlob = new Blob(App.State.receivedChunksAccumulator);
+                    const systemAnchorDownloader = document.createElement('a');
+                    systemAnchorDownloader.href = URL.createObjectURL(comprehensiveBlob);
+                    systemAnchorDownloader.download = App.State.currentTransferMetadata.name;
+                    systemAnchorDownloader.click();
+                    
+                    this.togglePipelineVisualProgressUI(false);
+                    App.State.currentTransferMetadata = null;
+                    App.State.receivedChunksAccumulator = [];
+                }
+            },
+            togglePipelineVisualProgressUI: function(isVisible, filenameText = "") {
+                const card = document.getElementById('live-pipeline-progress-card');
+                card.classList.toggle('hidden-input', !isVisible);
+                if(isVisible) {
+                    document.getElementById('pipeline-file-name-label').innerText = filenameText;
+                    document.getElementById('pipeline-progress-bar-fill').style.width = '0%';
+                    document.getElementById('pipeline-percentage-label').innerText = '0%';
+                }
+            },
+            refreshActiveTransferMetricsDisplays: function(processed, total) {
+                const percentage = Math.floor((processed / total) * 100) || 0;
+                document.getElementById('pipeline-progress-bar-fill').style.width = `${percentage}%`;
+                document.getElementById('pipeline-percentage-label').innerText = `${percentage}%`;
+                
+                const timeDeltaSeconds = (Date.now() - App.State.transferStartTimeStamp) / 1000;
+                if(timeDeltaSeconds > 0.1) {
+                    const speedBytesPerSec = processed / timeDeltaSeconds;
+                    document.getElementById('pipeline-speed-label').innerHTML = `<i class="fa-solid fa-gauge-high"></i> ${(speedBytesPerSec / (1024*1024)).toFixed(2)} MB/s`;
+                    
+                    const dynamicRemainingBytes = total - processed;
+                    const etaSeconds = Math.ceil(dynamicRemainingBytes / speedBytesPerSec);
+                    document.getElementById('pipeline-eta-label').innerText = etaSeconds > 0 ? `ETA: ${etaSeconds}s` : 'Finishing...';
+                }
+            },
+            terminateActiveTransferStreams: function(toastInformation) {
+                this.togglePipelineVisualProgressUI(false);
+                App.showSystemDialog("Transfer Terminated", toastInformation);
+                App.State.currentTransferMetadata = null;
+                App.State.receivedChunksAccumulator = [];
+            }
+        };
+
+        // File Allocation Sandbox Staging Engine Logic
+        App.FileManager = {
+            init: function() {
+                const zone = document.getElementById('file-drop-zone-portal');
+                const broker = document.getElementById('native-file-broker');
+
+                zone.addEventListener('click', () => broker.click());
+                broker.addEventListener('change', (e) => this.pushSelectedFilesToCargo(e.target.files));
+
+                zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('dragover'); });
+                zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+                zone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('dragover');
+                    this.pushSelectedFilesToCargo(e.dataTransfer.files);
+                });
+
+                document.getElementById('action-execute-pipe-broadcast').addEventListener('click', () => this.initiateBulkOutboundStreamingPipeline());
+                document.getElementById('pipeline-cancel-btn').addEventListener('click', () => {
+                    App.State.isTransferCancelled = true;
+                    if(App.State.dataChannel && App.State.dataChannel.readyState === "open") {
+                        try { App.State.dataChannel.send(JSON.stringify({ protocolHead: 'SHAMS_CANCEL' })); } catch(e){}
+                    }
+                    App.WebRTCEngine.terminateActiveTransferStreams("Local transmission canceled by user.");
+                });
+            },
+            pushSelectedFilesToCargo: function(filesList) {
+                for (let i = 0; i < filesList.length; i++) {
+                    App.State.stagedCargoFiles.push(filesList[i]);
+                }
+                this.refreshCargoDOMMatrix();
+            },
+            refreshCargoDOMMatrix: function() {
+                const matrix = document.getElementById('staged-files-render-matrix');
+                const title = document.getElementById('staged-cargo-counter-title');
+                const actionBtn = document.getElementById('action-execute-pipe-broadcast');
+
+                title.innerText = `Staged Payload Array (${App.State.stagedCargoFiles.length})`;
+                matrix.innerHTML = '';
+
+                if (App.State.stagedCargoFiles.length === 0) {
+                    actionBtn.disabled = true;
+                    matrix.innerHTML = `<p class="text-muted" style="text-align:center; padding: 16px 0;">No active elements inside execution windows.</p>`;
+                    return;
+                }
+
+                actionBtn.disabled = false;
+
+                App.State.stagedCargoFiles.slice(0, 40).forEach((file, idx) => {
+                    const row = document.createElement('div');
+                    row.className = 'list-row-item';
+                    row.innerHTML = `
+                        <div class="flex-row-center" style="max-width: 80%;">
+                            <i class="fa-solid fa-file" style="color: var(--md-primary);"></i>
+                            <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                                <h5 style="font-size:0.85rem; font-weight:500;">${file.name}</h5>
+                                <p class="text-muted" style="font-size:0.75rem;">${(file.size / (1024*1024)).toFixed(2)} MB</p>
+                            </div>
+                        </div>
+                        <button class="icon-btn" style="width:32px; height:32px; font-size:0.8rem;" onclick="App.FileManager.dropItemFromCargo(${idx})"><i class="fa-solid fa-xmark"></i></button>
+                    `;
+                    matrix.appendChild(row);
+                });
+            },
+            dropItemFromCargo: function(targetIndex) {
+                App.State.stagedCargoFiles.splice(targetIndex, 1);
+                this.refreshCargoDOMMatrix();
+            },
+            initiateBulkOutboundStreamingPipeline: function() {
+                if(!App.State.dataChannel || App.State.dataChannel.readyState !== "open") {
+                    App.showSystemDialog("Link Unavailable", "No active peer-to-peer interlock socket channel discovered.");
+                    return;
+                }
+                if(App.State.stagedCargoFiles.length === 0) return;
+
+                App.State.isTransferCancelled = false;
+                this.processSingleFileQueueIndex(0);
+            },
+            processSingleFileQueueIndex: function(index) {
+                if(index >= App.State.stagedCargoFiles.length || App.State.isTransferCancelled) {
+                    App.State.stagedCargoFiles = [];
+                    this.refreshCargoDOMMatrix();
+                    App.WebRTCEngine.togglePipelineVisualProgressUI(false);
+                    return;
+                }
+
+                const activeFile = App.State.stagedCargoFiles[index];
+                App.WebRTCEngine.togglePipelineVisualProgressUI(true, `Sending: ${activeFile.name}`);
+                
+                App.State.transferStartTimeStamp = Date.now();
+                
+                try {
+                    App.State.dataChannel.send(JSON.stringify({
+                        protocolHead: 'SHAMS_METADATA',
+                        name: activeFile.name,
+                        size: activeFile.size
+                    }));
+                } catch(e) {
+                    App.showSystemDialog("Channel Disconnection", "WebRTC transmission channel dropped out unexpected.");
+                    return;
+                }
+
+                let structuralOffset = 0;
+                const fileReaderInstance = new FileReader();
+
+                const transmitNextSegmentChunk = () => {
+                    if (App.State.isTransferCancelled) return;
+
+                    if (App.State.dataChannel.bufferedAmount > 1048576) { 
+                        setTimeout(transmitNextSegmentChunk, 30);
+                        return;
+                    }
+
+                    if (structuralOffset >= activeFile.size) {
+                        setTimeout(() => this.processSingleFileQueueIndex(index + 1), 200);
+                        return;
+                    }
+
+                    const currentSliceBound = activeFile.slice(structuralOffset, structuralOffset + App.Config.chunkSize);
+                    fileReaderInstance.readAsArrayBuffer(currentSliceBound);
+                };
+
+                fileReaderInstance.onload = (event) => {
+                    if (App.State.isTransferCancelled) return;
+                    try {
+                        App.State.dataChannel.send(event.target.result);
+                        structuralOffset += event.target.result.byteLength;
+                        App.WebRTCEngine.refreshActiveTransferMetricsDisplays(structuralOffset, activeFile.size);
+                        transmitNextSegmentChunk();
+                    } catch(e) {
+                        App.WebRTCEngine.terminateActiveTransferStreams("Data packet injection pipe failure.");
+                    }
+                };
+
+                transmitNextSegmentChunk();
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => App.init());
+    </script>
+</body>
+</html>
